@@ -25,6 +25,7 @@ const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Careers = lazy(() => import('./pages/Careers'));
+const ThankYou = lazy(() => import('./pages/ThankYou'));
 const Admin = lazy(() => import('./pages/Admin'));
 
 // Premium, minimal loading spinner fallback matching the site theme
@@ -101,6 +102,7 @@ export default function App() {
                   <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                   <Route path="/pricing" element={<Pricing />} />
                   <Route path="/careers" element={<Careers />} />
+                  <Route path="/thank-you" element={<ThankYou />} />
                   
                   {/* 8 Digital Services Routes */}
                   <Route path="/services/rcs" element={<RcsMessaging />} />

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PaperPlaneTilt, CheckCircle, Spinner } from '@phosphor-icons/react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { submitLead } from '../services/api';
 
 export default function DemoForm({ defaultService = '' }) {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -99,6 +100,16 @@ export default function DemoForm({ defaultService = '' }) {
         message: '',
         consent: false
       });
+
+      setTimeout(() => {
+        navigate('/thank-you', {
+          state: {
+            name: submittedLead.name,
+            service: submittedLead.service,
+            phone: submittedLead.phone,
+          },
+        });
+      }, 700);
     } catch (err) {
       setSubmitError(err.message || 'Unable to submit your request right now. Please try again.');
     } finally {

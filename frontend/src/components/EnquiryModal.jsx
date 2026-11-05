@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle, Spinner, CaretDown, PaperPlaneTilt } from '@phosphor-icons/react';
 import { submitLead } from '../services/api';
 
 export default function EnquiryModal() {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -111,7 +113,14 @@ export default function EnquiryModal() {
         setIsSuccess(false);
         setIsOpen(false);
         setFormData({ name: '', phone: '', email: '', service: 'election_sms' });
-      }, 3500);
+        navigate('/thank-you', {
+          state: {
+            name: submittedLead.name,
+            service: submittedLead.service,
+            phone: submittedLead.phone,
+          },
+        });
+      }, 700);
     } catch (err) {
       setErrorMsg(err.message || 'Unable to submit your request right now. Please try again.');
     } finally {
