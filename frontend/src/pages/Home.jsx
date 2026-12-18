@@ -678,7 +678,7 @@ export default function Home() {
 
       {/* ── Services Slider Carousel (Our Digital Solutions) ────────── */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-4 mb-16">
+        <div className="text-center space-y-4 mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-brand-charcoal font-serif">
             Our Digital Solutions
           </h2>
@@ -691,13 +691,13 @@ export default function Home() {
           <button
             onClick={prevSrv}
             disabled={srvIndex === 0}
-            className="absolute left-0 md:left-[-20px] lg:left-[-50px] top-1/2 transform -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-brand-charcoal/10 bg-white flex items-center justify-center text-brand-charcoal hover:bg-brand-cream/35 disabled:opacity-30 disabled:hover:bg-white transition duration-200 cursor-pointer shadow-md"
+            className="absolute left-0 md:left-[-20px] lg:left-[-50px] top-1/2 transform -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-neutral-200 bg-white flex items-center justify-center text-brand-charcoal hover:bg-brand-cream/35 disabled:opacity-30 disabled:hover:bg-white transition duration-200 cursor-pointer shadow-md"
             aria-label="Previous services"
           >
             <CaretLeft size={20} weight="bold" />
           </button>
 
-          <div className="overflow-hidden mx-[-12px] md:mx-[-16px] px-1 py-4">
+          <div className="overflow-hidden mx-[-12px] md:mx-[-16px] px-1 py-6">
             <div
               className="flex transition-transform duration-500 ease-in-out"
               style={{ transform: `translateX(-${srvIndex * (100 / srvPerView)}%)` }}
