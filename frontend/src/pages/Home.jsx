@@ -18,7 +18,7 @@ import dmGrowth from '../assets/dm_growth.png';
 import smsStory from '../assets/sms_story.png';
 import waStoreShoes from '../assets/wa_store_shoes.png';
 import vcConnect from '../assets/vc_connect.png';
-import waMobileHero from '../assets/edited-photo.png'; // new WhatsApp phone image
+import waMobileHero from '../assets/home_mobile_hero.png'; // new all-in-one digital marketing phone image
 
 /* ─────────────────────────────────────────────────────────────────
    MESSAGE CARDS — Pinnacle style, small & varied shapes
@@ -31,61 +31,85 @@ const MESSAGE_CARDS = [
   {
     // Shape A: standard card with icon row + body — top left
     id: 'card-a',
+    index: 0,
     side: 'left',
     topPct: '5%',
-    leftPct: '10%',
+    leftPct: '2%',
+    mobileTopPct: '2%',
+    mobileLeftPct: '0%',
     senderColor: '#075E54',
+    accentColor: '#25D366',
     senderBg: '#dcfce7',
     sender: 'WhatsApp',
     senderIcon: '💬',
+    timeLabel: 'now',
     body: 'Campaign activated!\nReach: 1,00,000 contacts.',
     highlight: null,
-    maxW: 158,
+    maxW: 162,
+    mobileMaxW: 164,
     shape: 'standard',   // rounded-2xl, normal padding
   },
   {
-    // Shape B: pill / badge — single compact line, top right
+    // Shape B: pill / badge — single compact line, upper right
     id: 'card-b',
+    index: 1,
     side: 'right',
     topPct: '8%',
     rightPct: '0%',
-    senderColor: '#1e3a5f',
-    senderBg: '#e0e9ff',
-    sender: 'Advait Digital',
-    senderIcon: '✅',
-    body: 'OTP: 582914  •  Valid 10 min',
+    mobileTopPct: '30%',
+    mobileRightPct: '0%',
+    senderColor: '#1d4ed8',
+    accentColor: '#3b82f6',
+    senderBg: '#dbeafe',
+    sender: 'SMS • Advait',
+    senderIcon: '📩',
+    timeLabel: 'now',
+    body: 'OTP: 582914 • Valid 10m',
     highlight: '582914',
-    maxW: 178,
+    maxW: 184,
+    mobileMaxW: 176,
     shape: 'pill',       // fully rounded, single-line compact
   },
   {
-    // Shape C: square tight card — bottom left
+    // Shape C: square tight card — lower left
     id: 'card-c',
+    index: 2,
     side: 'left',
     topPct: '60%',
     leftPct: '0%',
+    mobileTopPct: '53%',
+    mobileLeftPct: '0%',
     senderColor: '#7c3aed',
+    accentColor: '#8b5cf6',
     senderBg: '#f3e8ff',
-    sender: 'Advait Digital',
+    sender: 'SMS • Delivery',
     senderIcon: '📦',
+    timeLabel: '1s',
     body: 'Order #AD9501 out for delivery.\nadvait.in/track',
     highlight: 'advait.in/track',
-    maxW: 162,
+    maxW: 166,
+    mobileMaxW: 164,
     shape: 'square',     // rounded-xl, tighter padding
   },
   {
     // Shape D: wide shallow strip — bottom right
     id: 'card-d',
+    index: 3,
     side: 'right',
     topPct: '62%',
     rightPct: '0%',
+    mobileTopPct: '74%',
+    mobileRightPct: '0%',
     senderColor: '#b45309',
+    accentColor: '#f36308',
     senderBg: '#fef3c7',
-    sender: 'RCS Alert',
+    sender: 'RCS Alert ✓',
     senderIcon: '🔔',
+    timeLabel: 'now',
     body: 'Verified business profile is now active.',
     highlight: null,
-    maxW: 170,
+    maxW: 178,
+    mobileMaxW: 174,
     shape: 'wide',       // rounded-lg, single compact strip
   },
 ];
@@ -108,23 +132,25 @@ const renderBody = (body, highlight) => {
 
 /* Shape-specific style maps */
 const SHAPE_STYLES = {
-  standard: { borderRadius: 14, padding: '7px 9px 8px', iconSize: 22, iconFont: 11 },
-  pill:     { borderRadius: 999, padding: '6px 11px',   iconSize: 20, iconFont: 10 },
-  square:   { borderRadius: 10,  padding: '6px 8px 7px', iconSize: 20, iconFont: 10 },
-  wide:     { borderRadius: 8,   padding: '5px 9px',    iconSize: 18, iconFont: 10 },
+  standard: { borderRadius: 14, padding: '7px 10px 8px', iconSize: 22, iconFont: 11 },
+  pill:     { borderRadius: 16, padding: '6px 11px',    iconSize: 20, iconFont: 10 },
+  square:   { borderRadius: 12, padding: '7px 9px 8px',  iconSize: 20, iconFont: 10 },
+  wide:     { borderRadius: 10, padding: '6px 10px',    iconSize: 20, iconFont: 10 },
 };
 
 /* Single animated card */
-const MessageCard = ({ card, visible }) => {
+const MessageCard = ({ card, visible, isMobile }) => {
   const isLeft = card.side === 'left';
   const s = SHAPE_STYLES[card.shape];
 
   const posStyle = {
     position: 'absolute',
-    top: card.topPct,
-    maxWidth: card.maxW,
+    top: isMobile ? card.mobileTopPct : card.topPct,
+    maxWidth: isMobile ? card.mobileMaxW : card.maxW,
     zIndex: 20,
-    ...(isLeft ? { left: card.leftPct } : { right: card.rightPct }),
+    ...(isLeft
+      ? { left: isMobile ? card.mobileLeftPct : card.leftPct }
+      : { right: isMobile ? card.mobileRightPct : card.rightPct }),
   };
 
   const isPill = card.shape === 'pill';
@@ -136,21 +162,23 @@ const MessageCard = ({ card, visible }) => {
         <motion.div
           key={card.id}
           style={posStyle}
-          initial={{ opacity: 0, x: isLeft ? -50 : 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{   opacity: 0, x: isLeft ? -30 : 30 }}
-          transition={{ duration: 0.48, ease: [0.25, 0.46, 0.45, 0.94] }}
+          initial={{ opacity: 0, x: isLeft ? -44 : 44, y: 12, scale: 0.88 }}
+          animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+          exit={{ opacity: 0, x: isLeft ? -28 : 28, scale: 0.92 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 22, mass: 0.85 }}
         >
           <div
             style={{
-              background: '#fff',
+              background: 'rgba(255, 255, 255, 0.96)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
               borderRadius: s.borderRadius,
-              boxShadow: '0 4px 18px rgba(0,0,0,0.10)',
-              border: '1px solid #f0f0f0',
+              boxShadow: '0 10px 26px -4px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.05)',
+              border: 'none',
               padding: s.padding,
               display: isPill || isWide ? 'flex' : 'block',
               alignItems: isPill || isWide ? 'center' : undefined,
-              gap: isPill || isWide ? 6 : undefined,
+              gap: isPill || isWide ? 7 : undefined,
             }}
           >
             {/* Pill & wide: inline icon + text in one row */}
@@ -167,10 +195,15 @@ const MessageCard = ({ card, visible }) => {
                 >
                   {card.senderIcon}
                 </span>
-                <div>
-                  <p style={{ fontSize: 9, fontWeight: 800, color: card.senderColor, textTransform: 'uppercase', letterSpacing: '0.04em', lineHeight: 1, marginBottom: 2 }}>
-                    {card.sender}
-                  </p>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 2 }}>
+                    <p style={{ fontSize: 9, fontWeight: 800, color: card.senderColor, textTransform: 'uppercase', letterSpacing: '0.04em', lineHeight: 1 }}>
+                      {card.sender}
+                    </p>
+                    <span style={{ fontSize: 8, fontWeight: 600, color: '#9ca3af', lineHeight: 1 }}>
+                      {card.timeLabel}
+                    </span>
+                  </div>
                   <p style={{ fontSize: 10, color: '#374151', fontWeight: 500, lineHeight: 1.35, whiteSpace: 'pre-line' }}>
                     {renderBody(card.body, card.highlight)}
                   </p>
@@ -179,23 +212,28 @@ const MessageCard = ({ card, visible }) => {
             ) : (
               /* Standard & square: icon row then body below */
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
-                  <span
-                    style={{
-                      width: s.iconSize, height: s.iconSize,
-                      borderRadius: '50%',
-                      background: card.senderBg,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: s.iconFont, flexShrink: 0,
-                    }}
-                  >
-                    {card.senderIcon}
-                  </span>
-                  <span style={{ fontSize: 9, fontWeight: 800, color: card.senderColor, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    {card.sender}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 4 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <span
+                      style={{
+                        width: s.iconSize, height: s.iconSize,
+                        borderRadius: '50%',
+                        background: card.senderBg,
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        fontSize: s.iconFont, flexShrink: 0,
+                      }}
+                    >
+                      {card.senderIcon}
+                    </span>
+                    <span style={{ fontSize: 9, fontWeight: 800, color: card.senderColor, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      {card.sender}
+                    </span>
+                  </div>
+                  <span style={{ fontSize: 8, fontWeight: 600, color: '#9ca3af' }}>
+                    {card.timeLabel}
                   </span>
                 </div>
-                <p style={{ fontSize: 10, color: '#374151', fontWeight: 500, lineHeight: 1.45, whiteSpace: 'pre-line' }}>
+                <p style={{ fontSize: 10, color: '#374151', fontWeight: 500, lineHeight: 1.4, whiteSpace: 'pre-line' }}>
                   {renderBody(card.body, card.highlight)}
                 </p>
               </>
@@ -208,7 +246,7 @@ const MessageCard = ({ card, visible }) => {
 };
 
 /* Orchestrator — cards come in one-by-one, all stay, then full reset */
-const MessageStream = ({ active }) => {
+const MessageStream = ({ active, isMobile }) => {
   const [visibleCount, setVisibleCount] = useState(0);
 
   useEffect(() => {
@@ -217,9 +255,9 @@ const MessageStream = ({ active }) => {
       return;
     }
 
-    // Sequence: reveal card 1 at 0.4s, card 2 at 1.2s, card 3 at 2.0s, card 4 at 2.8s
+    // Sequence: reveal card 1 at 0.35s, card 2 at 1.05s, card 3 at 1.75s, card 4 at 2.45s
     // Then reset all at 6.5s and start over
-    const delays = [400, 1200, 2000, 2800];
+    const delays = [350, 1050, 1750, 2450];
 
     const timeouts = [];
 
@@ -234,7 +272,7 @@ const MessageStream = ({ active }) => {
       const reset = setTimeout(() => {
         setVisibleCount(0);
         // brief gap then restart
-        const restart = setTimeout(runCycle, 500);
+        const restart = setTimeout(runCycle, 450);
         timeouts.push(restart);
       }, 6500);
       timeouts.push(reset);
@@ -251,7 +289,7 @@ const MessageStream = ({ active }) => {
         <MessageCard
           key={card.id}
           card={card}
-          enterDelay={0}             // delay is handled by visibleCount gating
+          isMobile={isMobile}
           visible={visibleCount > i && active}
         />
       ))}
@@ -394,9 +432,11 @@ export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [srvPerView, setSrvPerView] = useState(4);
   const [srvIndex, setSrvIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 640 : false));
 
   useEffect(() => {
     const handleResize = () => {
+      setIsMobile(window.innerWidth < 640);
       if (window.innerWidth >= 1024) { setItemsPerView(3); setSrvPerView(4); }
       else if (window.innerWidth >= 768) { setItemsPerView(2); setSrvPerView(2); }
       else { setItemsPerView(1); setSrvPerView(1); }
@@ -477,9 +517,15 @@ export default function Home() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4 }}
-                      className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-orange/10 text-brand-orange text-xs font-bold uppercase tracking-wider"
+                      className="inline-flex items-center justify-center lg:justify-start gap-2.5"
                     >
-                      {banner.tag}
+                      <span
+                        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                        className="text-xs sm:text-[13px] font-bold uppercase tracking-[0.2em] text-[#f36308]"
+                      >
+                        {banner.tag}
+                      </span>
+                      <span className="w-8 h-[1.5px] bg-gradient-to-r from-[#f36308] to-transparent rounded-full shrink-0" />
                     </motion.div>
 
                     <motion.h1
@@ -520,26 +566,45 @@ export default function Home() {
                   <div className="lg:col-span-5 flex justify-center lg:justify-end select-none">
                     {banner.showStream ? (
                       /*
-                       * Outer wrapper: px-20 gives 80px of horizontal breathing room
-                       * on each side so the absolute-positioned cards
-                       * sit beside the phone, not on it.
+                       * Outer wrapper: responsive horizontal room so cards frame
+                       * the phone cleanly on desktop and stagger diagonally without overlapping on mobile.
                        */
                       <div
-                        className="relative flex items-center justify-center w-full"
-                        style={{ minHeight: 340, paddingLeft: 72, paddingRight: 72 }}
+                        className="relative flex items-center justify-center w-full mx-auto"
+                        style={{
+                          minHeight: isMobile ? 365 : 350,
+                          maxWidth: isMobile ? 360 : '100%',
+                          paddingLeft: isMobile ? 12 : 72,
+                          paddingRight: isMobile ? 12 : 72,
+                        }}
                       >
-                        {/* Message cards — only animate when this slide is active */}
-                        <MessageStream active={idx === currentBanner} />
+                        {/* Ambient glowing aura & signal pulse rings behind the phone */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+                          <div className="w-52 h-52 sm:w-64 sm:h-64 rounded-full bg-gradient-to-tr from-emerald-400/20 via-brand-orange/10 to-brand-yellow/25 blur-2xl" />
+                          <motion.div
+                            animate={{ scale: [0.85, 1.32], opacity: [0.4, 0] }}
+                            transition={{ repeat: Infinity, duration: 2.8, ease: 'easeOut' }}
+                            className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full border border-emerald-500/30"
+                          />
+                          <motion.div
+                            animate={{ scale: [0.85, 1.32], opacity: [0.35, 0] }}
+                            transition={{ repeat: Infinity, duration: 2.8, delay: 1.4, ease: 'easeOut' }}
+                            className="absolute w-44 h-44 sm:w-56 sm:h-56 rounded-full border border-brand-orange/25"
+                          />
+                        </div>
 
-                        {/* Phone image — centred, smaller so cards have room */}
+                        {/* Message cards — only animate when this slide is active */}
+                        <MessageStream active={idx === currentBanner} isMobile={isMobile} />
+
+                        {/* Phone image — steady after entrance with elevation shadow */}
                         <motion.img
-                          initial={{ opacity: 0, scale: 0.95 }}
+                          initial={{ opacity: 0, scale: 0.94 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.5, delay: 0.2 }}
+                          transition={{ duration: 0.5, delay: 0.15 }}
                           src={banner.image}
                           alt={banner.title}
-                          className="relative z-10 object-contain"
-                          style={{ maxHeight: 310, width: '100%' }}
+                          className="relative z-10 object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.14)]"
+                          style={{ maxHeight: isMobile ? 275 : 310, width: '100%' }}
                         />
                       </div>
                     ) : (

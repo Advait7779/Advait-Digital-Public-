@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PaperPlaneTilt, CheckCircle, Spinner } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle, Spinner } from '@phosphor-icons/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { submitLead } from '../services/api';
+import {
+  ENQUIRY_SERVICES,
+  INPUT_CLASS,
+  INPUT_ERROR_CLASS,
+  ServiceSelect,
+} from './EnquiryFormShared';
 
 export default function DemoForm({ defaultService = '' }) {
   const navigate = useNavigate();
@@ -12,32 +18,20 @@ export default function DemoForm({ defaultService = '' }) {
     email: '',
     service: defaultService,
     message: '',
-    consent: false
+    consent: false,
   });
-  
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState({});
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   const handleSelectService = (val) => {
-    setFormData(prev => ({ ...prev, service: val }));
-    setIsDropdownOpen(false);
+    setFormData((prev) => ({ ...prev, service: val }));
     if (errors.service) {
-      setErrors(prev => ({ ...prev, service: '' }));
+      setErrors((prev) => ({ ...prev, service: '' }));
     }
   };
-
-  const services = [
-    { value: 'rcs', label: 'Rich Communication Service (RCS)' },
-    { value: 'election_sms', label: 'Bulk SMS for Election' },
-    { value: 'web_dev', label: 'Website Design & Development' },
-    { value: 'whatsapp_marketing', label: 'WhatsApp Marketing Services' },
-    { value: 'digital_marketing', label: 'Digital Marketing Services' },
-    { value: 'sms_marketing', label: 'SMS Marketing Services' },
-    { value: 'voice_call', label: 'Voice Call Services' }
-  ];
 
   const validate = () => {
     const newErrors = {};
@@ -52,7 +46,7 @@ export default function DemoForm({ defaultService = '' }) {
     }
     if (!formData.service) newErrors.service = 'Please select a service';
     if (!formData.consent) newErrors.consent = 'You must authorize notifications and agree to terms';
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -60,10 +54,9 @@ export default function DemoForm({ defaultService = '' }) {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const val = type === 'checkbox' ? checked : value;
-    setFormData(prev => ({ ...prev, [name]: val }));
-    // Clear error for this field
+    setFormData((prev) => ({ ...prev, [name]: val }));
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
@@ -74,7 +67,8 @@ export default function DemoForm({ defaultService = '' }) {
     setSubmitError('');
     setIsSubmitting(true);
 
-    const serviceLabel = services.find(s => s.value === formData.service)?.label || formData.service;
+    const serviceLabel =
+      ENQUIRY_SERVICES.find((s) => s.value === formData.service)?.label || formData.service;
     const submittedLead = {
       name: formData.name.trim(),
       phone: formData.phone.trim(),
@@ -87,7 +81,7 @@ export default function DemoForm({ defaultService = '' }) {
         ...submittedLead,
         email: submittedLead.email || 'Not provided',
         message: formData.message.trim() || 'No message provided',
-        sourceForm: 'Demo Request Form (Contact Section)'
+        sourceForm: 'Demo Request Form (Contact Section)',
       });
 
       setIsSuccess(true);
@@ -98,7 +92,7 @@ export default function DemoForm({ defaultService = '' }) {
         email: '',
         service: defaultService,
         message: '',
-        consent: false
+        consent: false,
       });
 
       setTimeout(() => {
@@ -118,12 +112,10 @@ export default function DemoForm({ defaultService = '' }) {
   };
 
   return (
-    <div className="glass-card rounded-2xl p-8 md:p-10 shadow-xl relative overflow-hidden border border-brand-charcoal/5 max-w-xl mx-auto">
-      <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-brand-orange via-brand-yellow to-brand-orange"></div>
-      
+    <div className="rounded-2xl bg-white border border-neutral-200/80 shadow-[0_24px_60px_-15px_rgba(24,22,20,0.1)] p-6 sm:p-9 max-w-xl mx-auto">
       <AnimatePresence mode="wait">
         {!isSuccess ? (
-          <motion.form 
+          <motion.form
             key="form"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -131,18 +123,21 @@ export default function DemoForm({ defaultService = '' }) {
             onSubmit={handleSubmit}
             className="space-y-6"
           >
-            <div>
-              <h3 className="text-2xl font-bold text-brand-charcoal mb-2">Request a Free Demo</h3>
-              <p className="text-brand-charcoal-light/75 text-sm">
-                Fill out the details below and our experts will contact you for a live demonstration.
+            {/* Clean Editorial Header */}
+            <div className="space-y-1.5">
+              <h3 className="text-2xl font-bold font-serif text-[#2c2927] tracking-tight">
+                Request a Free Demo
+              </h3>
+              <p className="text-neutral-500 text-xs sm:text-sm font-medium leading-relaxed">
+                Fill out your details below and our specialists will connect with you shortly.
               </p>
             </div>
-            
+
             <div className="space-y-4">
-              {/* Name field */}
+              {/* Full Name */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal-light mb-1.5" htmlFor="name">
-                  Full Name <span className="text-brand-orange">*</span>
+                <label className="block text-xs font-semibold text-[#2c2927] mb-1.5" htmlFor="name">
+                  Full name <span className="text-[#f36308]">*</span>
                 </label>
                 <input
                   type="text"
@@ -150,17 +145,17 @@ export default function DemoForm({ defaultService = '' }) {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 rounded-lg bg-white border ${errors.name ? 'border-brand-orange' : 'border-brand-charcoal/10'} focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition duration-200 text-sm`}
+                  placeholder="Rahul Sharma"
+                  className={errors.name ? INPUT_ERROR_CLASS : INPUT_CLASS}
                 />
-                {errors.name && <p className="text-brand-orange text-xs mt-1">{errors.name}</p>}
+                {errors.name && <p className="text-[#f36308] text-xs font-medium mt-1">{errors.name}</p>}
               </div>
 
-              {/* Grid for Mobile and Email */}
+              {/* Mobile & Email Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Mobile No */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal-light mb-1.5" htmlFor="phone">
-                    Mobile No <span className="text-brand-orange">*</span>
+                  <label className="block text-xs font-semibold text-[#2c2927] mb-1.5" htmlFor="phone">
+                    Mobile number <span className="text-[#f36308]">*</span>
                   </label>
                   <input
                     type="tel"
@@ -168,15 +163,15 @@ export default function DemoForm({ defaultService = '' }) {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className={`w-full px-4 py-3 rounded-lg bg-white border ${errors.phone ? 'border-brand-orange' : 'border-brand-charcoal/10'} focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition duration-200 text-sm`}
+                    placeholder="10-digit mobile no"
+                    className={errors.phone ? INPUT_ERROR_CLASS : INPUT_CLASS}
                   />
-                  {errors.phone && <p className="text-brand-orange text-xs mt-1">{errors.phone}</p>}
+                  {errors.phone && <p className="text-[#f36308] text-xs font-medium mt-1">{errors.phone}</p>}
                 </div>
 
-                {/* Email */}
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal-light mb-1.5" htmlFor="email">
-                    Email Address
+                  <label className="block text-xs font-semibold text-[#2c2927] mb-1.5" htmlFor="email">
+                    Email address
                   </label>
                   <input
                     type="email"
@@ -184,98 +179,33 @@ export default function DemoForm({ defaultService = '' }) {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
-                    className={`w-full px-4 py-3 rounded-lg bg-white border ${errors.email ? 'border-brand-orange' : 'border-brand-charcoal/10'} focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition duration-200 text-sm`}
+                    placeholder="you@company.com"
+                    className={errors.email ? INPUT_ERROR_CLASS : INPUT_CLASS}
                   />
-                  {errors.email && <p className="text-brand-orange text-xs mt-1">{errors.email}</p>}
+                  {errors.email && <p className="text-[#f36308] text-xs font-medium mt-1">{errors.email}</p>}
                 </div>
               </div>
 
               {/* Service Select */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal-light mb-1.5" htmlFor="service">
-                  Select Service <span className="text-brand-orange">*</span>
+                <label className="block text-xs font-semibold text-[#2c2927] mb-1.5" htmlFor="service">
+                  Service interested in <span className="text-[#f36308]">*</span>
                 </label>
-                <div className="relative">
-                  {/* Trigger */}
-                  <button
-                    type="button"
-                    onClick={() => setIsDropdownOpen(prev => !prev)}
-                    className={`w-full px-4 py-3 rounded-lg bg-white border text-left flex justify-between items-center transition duration-200 text-sm cursor-pointer ${
-                      isDropdownOpen
-                        ? 'border-brand-orange ring-2 ring-brand-orange/20'
-                        : errors.service
-                          ? 'border-brand-orange'
-                          : 'border-brand-charcoal/10 hover:border-brand-charcoal/30'
-                    } focus:outline-none`}
-                  >
-                    <span className={formData.service ? 'text-brand-charcoal font-medium' : 'text-brand-charcoal-light/40 font-medium'}>
-                      {formData.service 
-                        ? services.find(s => s.value === formData.service)?.label 
-                        : 'Select Service'}
-                    </span>
-                    <svg
-                      className={`fill-current h-4 w-4 text-brand-charcoal-light transition-transform duration-200 ${
-                        isDropdownOpen ? 'transform rotate-180 text-brand-orange' : ''
-                      }`}
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                  </button>
-
-                  {/* Backdrop overlay to close the dropdown when clicking outside */}
-                  {isDropdownOpen && (
-                    <div 
-                      className="fixed inset-0 z-20 cursor-default" 
-                      onClick={() => setIsDropdownOpen(false)}
-                    />
-                  )}
-
-                  {/* Dropdown Options List */}
-                  <AnimatePresence>
-                    {isDropdownOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute z-30 mt-1.5 w-full bg-white border border-brand-charcoal/10 rounded-xl shadow-lg max-h-60 overflow-y-auto"
-                      >
-                        <div className="py-1">
-                          <button
-                            type="button"
-                            onClick={() => handleSelectService('')}
-                            className="w-full px-4 py-2.5 text-left text-sm text-brand-charcoal-light/50 hover:bg-brand-cream/35 hover:text-brand-charcoal transition duration-150 block cursor-pointer font-medium"
-                          >
-                            -- Select Digital Service --
-                          </button>
-                          {services.map(srv => (
-                            <button
-                              key={srv.value}
-                              type="button"
-                              onClick={() => handleSelectService(srv.value)}
-                              className={`w-full px-4 py-2.5 text-left text-sm transition duration-150 block font-medium cursor-pointer ${
-                                formData.service === srv.value
-                                  ? 'bg-brand-orange/10 text-brand-orange font-semibold'
-                                  : 'text-brand-charcoal hover:bg-brand-cream/35 hover:text-brand-orange'
-                              }`}
-                            >
-                              {srv.label}
-                            </button>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-                {errors.service && <p className="text-brand-orange text-xs mt-1">{errors.service}</p>}
+                <ServiceSelect
+                  value={formData.service}
+                  onChange={handleSelectService}
+                  placeholder="Select a service"
+                  direction="down"
+                  hasError={Boolean(errors.service)}
+                  allowClear
+                />
+                {errors.service && <p className="text-[#f36308] text-xs font-medium mt-1">{errors.service}</p>}
               </div>
 
               {/* Message */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal-light mb-1.5" htmlFor="message">
-                  Brief Requirements / Message
+                <label className="block text-xs font-semibold text-[#2c2927] mb-1.5" htmlFor="message">
+                  Message or requirements
                 </label>
                 <textarea
                   id="message"
@@ -283,75 +213,82 @@ export default function DemoForm({ defaultService = '' }) {
                   value={formData.message}
                   onChange={handleChange}
                   rows="3"
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-brand-charcoal/10 focus:outline-none focus:ring-2 focus:ring-brand-orange/20 focus:border-brand-orange transition duration-200 text-sm resize-none"
+                  placeholder="Tell us about your campaign goals or estimated volume..."
+                  className={`${INPUT_CLASS} resize-none`}
                 />
               </div>
 
               {/* Consent Checkbox */}
-              <div className="space-y-2">
-                <div className="flex items-start gap-3">
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-start gap-2.5">
                   <input
                     type="checkbox"
                     id="consent"
                     name="consent"
                     checked={formData.consent}
                     onChange={handleChange}
-                    className="mt-1 h-4 w-4 rounded border-brand-charcoal/10 text-brand-orange focus:ring-brand-orange/20 focus:border-brand-orange transition duration-200 cursor-pointer shrink-0"
+                    className="mt-0.5 h-4 w-4 rounded accent-[#2c2927] border-neutral-300 cursor-pointer shrink-0"
                   />
-                  <label htmlFor="consent" className="text-xs text-brand-charcoal-light/95 leading-relaxed select-none cursor-pointer">
-                    I hereby authorise to send notifications on SMS/Messages/WhatsApp/Promotional/RCS/Information Messages by clicking Sign Up, you agree to our <Link to="/terms-and-conditions" className="text-brand-orange hover:underline font-semibold">Terms of Services</Link> and then you have read our <Link to="/privacy-policy" className="text-brand-orange hover:underline font-semibold">Privacy Policy</Link>. <span className="text-brand-orange font-bold">*</span>
+                  <label htmlFor="consent" className="text-[11px] sm:text-xs text-neutral-500 leading-relaxed select-none cursor-pointer">
+                    I hereby authorise to send notifications on SMS/Messages/WhatsApp/Promotional/RCS/Information Messages by clicking Sign Up, you agree to our{' '}
+                    <Link to="/terms-and-conditions" className="text-[#f36308] hover:underline font-semibold">
+                      Terms of Services
+                    </Link>{' '}
+                    and that you have read our{' '}
+                    <span className="whitespace-nowrap">
+                      <Link to="/privacy-policy" className="text-[#f36308] hover:underline font-semibold">
+                        Privacy Policy
+                      </Link>
+                      .<span className="text-[#f36308] font-bold"> *</span>
+                    </span>
                   </label>
                 </div>
-                {errors.consent && <p className="text-brand-orange text-xs mt-1">{errors.consent}</p>}
+                {errors.consent && <p className="text-[#f36308] text-xs font-medium">{errors.consent}</p>}
               </div>
             </div>
 
-            {/* Submit Button */}
             {submitError && (
-              <p className="text-brand-orange text-xs text-center font-medium">{submitError}</p>
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs text-center font-medium">
+                {submitError}
+              </div>
             )}
-            <motion.button
+
+            <button
               type="submit"
               disabled={isSubmitting}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-              className="w-full bg-brand-charcoal text-white hover:bg-brand-orange font-semibold py-3 px-6 rounded-lg transition duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:bg-brand-charcoal/50 text-sm"
+              className="w-full bg-[#2c2927] hover:bg-[#f36308] active:scale-[0.99] text-white font-semibold py-3.5 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-[0_8px_20px_-6px_rgba(44,41,39,0.35)] hover:shadow-[0_10px_24px_-6px_rgba(243,99,8,0.4)] disabled:opacity-60 text-xs sm:text-sm"
             >
               {isSubmitting ? (
                 <>
                   <Spinner className="animate-spin h-5 w-5" />
-                  Sending Request...
+                  <span>Sending Request...</span>
                 </>
               ) : (
                 <>
-                  <PaperPlaneTilt size={18} className="font-bold" />
-                  Submit Request
+                  <span>Submit Request</span>
+                  <ArrowRight size={16} weight="bold" />
                 </>
               )}
-            </motion.button>
+            </button>
           </motion.form>
         ) : (
-          <motion.div 
+          <motion.div
             key="success"
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center text-center py-10 space-y-4"
+            className="flex flex-col items-center justify-center text-center py-12 space-y-4"
           >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.1, type: 'spring', stiffness: 200 }}
-            >
-              <CheckCircle size={72} weight="fill" className="text-brand-orange" />
-            </motion.div>
-            <h3 className="text-2xl font-bold text-brand-charcoal">Demo Request Submitted!</h3>
-            <p className="text-brand-charcoal-light/80 text-sm max-w-sm">
-              Thank you for requesting a demo. Our team will get back to you within 24 hours on your mobile number.
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+              <CheckCircle size={38} weight="fill" />
+            </div>
+            <h3 className="text-2xl font-bold font-serif text-[#2c2927]">Demo Request Submitted</h3>
+            <p className="text-neutral-500 text-sm max-w-sm">
+              Thank you for requesting a demo. Redirecting you now...
             </p>
             <button
               onClick={() => setIsSuccess(false)}
-              className="text-brand-orange hover:text-brand-charcoal font-semibold text-sm transition duration-200 mt-4 cursor-pointer"
+              className="text-[#f36308] hover:text-[#2c2927] font-semibold text-xs transition duration-200 mt-2 cursor-pointer"
             >
               Submit Another Request
             </button>

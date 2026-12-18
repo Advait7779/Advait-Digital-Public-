@@ -104,7 +104,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-[1000] transition-all duration-300 ${isScrolled ? 'glass-nav shadow-md' : 'bg-transparent'}`}>
+    <nav className={`fixed top-0 left-0 w-full z-[1000] transition-all duration-300 ${isScrolled ? 'glass-nav shadow-[0_6px_18px_rgba(0,0,0,0.14)]' : 'bg-brand-cream-light/95 backdrop-blur-md border-b border-brand-charcoal/8 shadow-[0_4px_14px_rgba(0,0,0,0.13)]'}`}>
       <div className={`max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 transition-all duration-300 ${isScrolled ? 'h-20' : 'h-24'}`}>
         <div className="flex items-center justify-between gap-2 h-full">
           {/* Logo */}
