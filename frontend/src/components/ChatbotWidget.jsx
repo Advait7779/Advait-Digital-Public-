@@ -65,7 +65,7 @@ export default function ChatbotWidget() {
     });
   }, []);
 
-  // Show small greeting toast above launcher after short delay
+  // Show floating greeting bubble above launcher when closed (unless user clicked X to dismiss)
   useEffect(() => {
     if (!enabled || isOpen) return;
     const dismissed = sessionStorage.getItem('advait_ai_toast_dismissed');
@@ -73,7 +73,7 @@ export default function ChatbotWidget() {
 
     const timer = setTimeout(() => {
       setShowToast(true);
-    }, 2600);
+    }, 600);
     return () => clearTimeout(timer);
   }, [enabled, isOpen]);
 
@@ -88,7 +88,6 @@ export default function ChatbotWidget() {
   const handleOpen = () => {
     setIsOpen(true);
     setShowToast(false);
-    sessionStorage.setItem('advait_ai_toast_dismissed', '1');
   };
 
   const handleDismissToast = (e) => {
@@ -158,14 +157,16 @@ export default function ChatbotWidget() {
         },
       ]);
     } catch (err) {
+      const friendlyError =
+        !err?.message || /failed to fetch|networkerror/i.test(err.message)
+          ? 'Sorry, I had trouble connecting right now. Please try again, call +91 82829 82829, or request a callback below.'
+          : err.message;
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: 'assistant',
-          content:
-            err.message ||
-            'Sorry, I had trouble connecting right now. You can call us at +91 82829 82829 or book a callback below.',
+          content: friendlyError,
           time: formatTime(new Date()),
           canBookDemo: true,
         },
@@ -227,7 +228,7 @@ export default function ChatbotWidget() {
   };
 
   return (
-    <div className="fixed bottom-[4.5rem] right-3.5 md:bottom-24 md:right-6 z-[1100] flex flex-col items-end">
+    <div className="fixed bottom-[4.5rem] right-3.5 md:bottom-6 md:right-6 z-[1100] flex flex-col items-end">
       {/* Open Chat Window */}
       <AnimatePresence>
         {isOpen && (
@@ -486,21 +487,21 @@ export default function ChatbotWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             onClick={handleOpen}
-            className="relative mb-2.5 bg-white border border-neutral-200/90 rounded-xl px-3.5 py-2.5 shadow-[0_12px_30px_-8px_rgba(24,22,20,0.2)] cursor-pointer max-w-[210px] group"
+            className="relative mb-3 bg-white border border-neutral-200/80 rounded-xl px-4 py-3 shadow-[0_14px_34px_-8px_rgba(24,22,20,0.18)] cursor-pointer min-w-[185px] max-w-[230px] group hover:border-[#f36308]/40 transition-colors"
           >
             <button
               type="button"
               onClick={handleDismissToast}
-              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-white border border-neutral-200 text-neutral-500 hover:bg-[#1c191a] hover:text-white flex items-center justify-center shadow-xs cursor-pointer"
+              className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-white border border-neutral-200 text-neutral-500 hover:bg-[#1c191a] hover:text-white flex items-center justify-center shadow-sm cursor-pointer transition-colors"
               aria-label="Dismiss greeting"
             >
-              <X size={11} weight="bold" />
+              <X size={12} weight="bold" />
             </button>
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1c191a]">
-              <Bell size={14} weight="fill" className="text-[#f36308] shrink-0" />
+            <div className="flex items-center gap-2 text-[13px] font-bold text-[#1c191a] leading-snug">
+              <Bell size={15} weight="regular" className="text-[#f36308] shrink-0" />
               <span>Advait AI</span>
             </div>
-            <p className="text-[11px] text-neutral-500 font-medium mt-0.5">
+            <p className="text-[12px] text-neutral-500 font-medium mt-1 leading-snug">
               Hi, I am Advait AI
             </p>
           </motion.div>

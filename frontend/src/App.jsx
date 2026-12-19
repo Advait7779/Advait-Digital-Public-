@@ -121,25 +121,6 @@ export default function App() {
             {/* Footer */}
             <Footer />
 
-            {/* Floating WhatsApp Button (Desktop only) */}
-            <a 
-              href="https://wa.me/919921968968" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="hidden md:flex fixed bottom-6 right-6 z-40 bg-[#25D366] text-white p-3 rounded-full shadow-lg hover:shadow-emerald-500/25 hover:shadow-xl transition-all duration-300 hover:scale-110 items-center justify-center cursor-pointer group"
-              aria-label="Contact us on WhatsApp"
-            >
-              <svg viewBox="0 0 256 256" className="w-8 h-8" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                {/* Speech bubble outline */}
-                <path d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z" />
-                {/* Solid telephone handset */}
-                <path d="M152.58,145.23l23,11.48A24,24,0,0,1,152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155Z" />
-              </svg>
-              <span className="absolute right-full mr-3 bg-brand-charcoal text-white text-xs px-2.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md font-sans">
-                Chat with us
-              </span>
-            </a>
-
             {/* Mobile Sticky Contact Strip (Call on Left, WhatsApp on Right) */}
             <MobileContactStrip />
 
