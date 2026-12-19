@@ -6,6 +6,7 @@ import ScrollToTop from './components/ScrollToTop';
 import EnquiryModal from './components/EnquiryModal';
 import CookieConsent from './components/CookieConsent';
 import MobileContactStrip from './components/MobileContactStrip';
+import ChatbotWidget from './components/ChatbotWidget';
 import { trackVisit } from './services/analytics';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -147,6 +148,9 @@ export default function App() {
 
             {/* Enquiry Modal Popup */}
             <EnquiryModal />
+
+            {/* Advait AI Floating Chatbot */}
+            <ChatbotWidget />
           </div>
         } />
       </Routes>

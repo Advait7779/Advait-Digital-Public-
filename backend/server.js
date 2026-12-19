@@ -12,6 +12,7 @@ import { recordVisit, getStats } from './analytics.js';
 import { prisma } from './db.js';
 import { prismaEnv } from './scripts/prisma-env.js';
 import { isGoogleSheetsSyncConfigured, syncLeadToGoogleSheet } from './googleSheets.js';
+import { generateChatbotReply } from './services/chatbot.js';
 
 dotenv.config();
 
@@ -135,6 +136,13 @@ const adminLimiter = rateLimit({
   limit: numberEnv('ADMIN_RATE_LIMIT_PER_15_MIN', 300),
   standardHeaders: true,
   legacyHeaders: false,
+});
+const chatLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: numberEnv('CHAT_RATE_LIMIT_PER_15_MIN', 60),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many chat messages. Please try again in a few minutes.' },
 });
 
 app.use('/api/', apiLimiter);
@@ -1261,6 +1269,71 @@ app.post('/api/submit-lead', leadLimiter, async (req, res) => {
 });
 
 // ============================================================
+// ADVAIT AI CHATBOT API
+// ============================================================
+async function getChatbotSettings() {
+  const defaults = {
+    enabled: true,
+    apiKey: process.env.GEMINI_API_KEY || '',
+    model: process.env.GEMINI_MODEL || '',
+  };
+  try {
+    const rows = await prisma.siteSetting.findMany({
+      where: { key: { in: ['chatbot_enabled', 'gemini_api_key'] } },
+    });
+    const map = {};
+    for (const r of rows) map[r.key] = r.value;
+    return {
+      enabled: map.chatbot_enabled !== 'false',
+      apiKey: map.gemini_api_key || defaults.apiKey,
+      model: defaults.model,
+    };
+  } catch {
+    return defaults;
+  }
+}
+
+app.get('/api/chat/config', async (req, res) => {
+  try {
+    const cfg = await getChatbotSettings();
+    res.json({ enabled: cfg.enabled });
+  } catch {
+    res.json({ enabled: true });
+  }
+});
+
+app.post('/api/chat', chatLimiter, async (req, res) => {
+  const message = normalizeText(req.body?.message, 1200);
+  const history = Array.isArray(req.body?.history) ? req.body.history : [];
+
+  if (!message) {
+    return res.status(400).json({ error: 'Please type a message.' });
+  }
+
+  try {
+    const cfg = await getChatbotSettings();
+    if (!cfg.enabled) {
+      return res.status(503).json({ error: 'Chatbot is currently unavailable.' });
+    }
+    const result = await generateChatbotReply({
+      message,
+      history,
+      apiKey: cfg.apiKey,
+      model: cfg.model,
+    });
+    res.json({
+      success: true,
+      reply: result.reply,
+      mode: result.mode,
+      suggestLeadCapture: Boolean(result.suggestLeadCapture),
+    });
+  } catch (err) {
+    console.error('[ERROR] [Chatbot] failed:', err.message);
+    res.status(500).json({ error: 'Could not process message right now. Please try again.' });
+  }
+});
+
+// ============================================================
 // ANALYTICS
 // ============================================================
 app.post('/api/analytics/visit', async (req, res) => {
@@ -1600,6 +1673,8 @@ app.get('/api/admin/settings', requireAdmin, async (req, res) => {
       notification_rcs_url: '',
       notification_waba_url: '',
       notification_voicecall_url: '',
+      chatbot_enabled: 'true',
+      gemini_api_key: '',
     };
     for (const row of rows) {
       settings[row.key] = row.value;
@@ -1632,6 +1707,8 @@ app.put('/api/admin/settings', requireAdmin, async (req, res) => {
       'notification_rcs_url',
       'notification_waba_url',
       'notification_voicecall_url',
+      'chatbot_enabled',
+      'gemini_api_key',
     ];
     const ops = [];
 

@@ -54,3 +54,39 @@ export async function submitLead(payload) {
 
   return data;
 }
+
+export async function fetchChatbotConfig() {
+  try {
+    const response = await fetch(buildApiUrl('/api/chat/config'), {
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) return { enabled: true };
+    return await response.json();
+  } catch {
+    return { enabled: true };
+  }
+}
+
+export async function sendChatMessage(payload) {
+  const response = await fetch(buildApiUrl('/api/chat'), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  let data = null;
+  try {
+    data = await response.json();
+  } catch {
+    // Non-JSON response falls through to error handling below
+  }
+
+  if (!response.ok || !data?.reply) {
+    throw new Error(data?.error || 'Unable to reach Advait AI right now. Please try again.');
+  }
+
+  return data;
+}

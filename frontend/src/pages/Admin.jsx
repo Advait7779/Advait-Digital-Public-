@@ -1321,12 +1321,15 @@ function SettingsView({ token }) {
     notification_rcs_url: '',
     notification_waba_url: '',
     notification_voicecall_url: '',
+    chatbot_enabled: 'true',
+    gemini_api_key: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [showWabaKey, setShowWabaKey] = useState(false);
+  const [showGeminiKey, setShowGeminiKey] = useState(false);
 
   useEffect(() => {
     fetch(`${API_BASE}/api/admin/settings`, { headers: authHeaders(token) })
@@ -1519,6 +1522,74 @@ function SettingsView({ token }) {
               </p>
             </div>
           </div>
+        </div>
+
+        {/* 3. Advait AI Chatbot (Gemini API) */}
+        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-[#f36308]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </div>
+              <div>
+                <p className="font-black text-[#2c2927] text-sm">Advait AI Chatbot (Google Gemini)</p>
+                <p className="text-xs text-gray-400 font-semibold">
+                  Powers smart AI answers in English, Hindi &amp; Marathi. Without a key, guided fallback mode stays active.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {settings.gemini_api_key && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  AI Key Set
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setSettings(s => ({ ...s, chatbot_enabled: s.chatbot_enabled === 'false' ? 'true' : 'false' }))}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border ${
+                  settings.chatbot_enabled !== 'false'
+                    ? 'bg-[#1c191a] text-white border-[#1c191a]'
+                    : 'bg-gray-100 text-gray-500 border-gray-200'
+                }`}
+              >
+                {settings.chatbot_enabled !== 'false' ? 'Enabled' : 'Disabled'}
+              </button>
+            </div>
+          </div>
+
+          <div className="relative">
+            <input
+              type={showGeminiKey ? 'text' : 'password'}
+              value={settings.gemini_api_key || ''}
+              onChange={e => setSettings(s => ({ ...s, gemini_api_key: e.target.value }))}
+              placeholder="AIzaSy... or AQ.Ab8..."
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#f36308]/30 focus:border-[#f36308] transition pr-12 bg-gray-50"
+            />
+            <button
+              type="button"
+              onClick={() => setShowGeminiKey(v => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition cursor-pointer p-1"
+            >
+              {showGeminiKey ? (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              )}
+            </button>
+          </div>
+          <p className="text-[11px] text-gray-400 font-semibold">
+            Get a Gemini API key from Google AI Studio (aistudio.google.com/apikey) and restrict it to Generative Language API.
+          </p>
         </div>
 
         {/* Info box */}

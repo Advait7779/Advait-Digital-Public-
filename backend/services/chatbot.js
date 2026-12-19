@@ -1,0 +1,226 @@
+const DEFAULT_GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+
+const ADVAIT_DIGITAL_KNOWLEDGE = `
+You are "Advait AI", the official virtual assistant for Advait Digital (Advait Teleservices Private Limited), based in Pune, Maharashtra, India (https://advaitdigital.co.in).
+
+LANGUAGE & TONE:
+- Respond in the same language the user uses: English, Hindi, Hinglish, or Marathi.
+- Keep answers clear, polite, helpful, and concise (2 to 5 short sentences or clean bullet points).
+- Never invent prices, fake discounts, or unverified promises. Only share facts listed below.
+
+COMPANY DETAILS:
+- Legal Name: Advait Teleservices Private Limited (Brand: Advait Digital)
+- Location: Pune, Maharashtra, India (serving businesses across all of India)
+- Sales & Enquiries Phone: +91 82829 82829 / +91 9011251125
+- WhatsApp Support: +91 99219 68968 (https://wa.me/919921968968)
+- Email: sales@advaitteleservices.com
+- Business Hours: Monday to Saturday, 10:00 AM – 6:00 PM (Technical Support & Call API available 24/7)
+- Portal Login: https://waba.advaitdigital.co.in/login
+- Portal Register: https://waba.advaitdigital.co.in/register
+
+CORE SERVICES (8 SERVICES):
+1. WhatsApp Business API (WABA): Official Meta Cloud API access, automated chatbot & quick replies, shared team inbox, verified green tick guidance, 99.9% delivery SLA, custom webhooks & integrations.
+2. WhatsApp Marketing Services: High-reach WhatsApp broadcast campaigns, rich media alerts (images/videos/PDFs), clickable CTA buttons.
+3. Bulk SMS Marketing: High-speed DLT SMS gateway for promotional campaigns, transactional alerts, OTPs, and reminders across India.
+4. Bulk SMS for Election: Targeted constituency/voter outreach, election campaign updates, audio/SMS announcements at scale.
+5. RCS Messaging (Rich Communication Services): Verified business branding with logo & checkmark, rich image/video carousels, suggested reply & action buttons, high CTR.
+6. Voice Call Services: Automated outbound IVR, pre-recorded regional audio broadcasts, call routing, instant pickup analytics.
+7. Website Design & Development: Responsive custom websites, corporate portals, e-commerce setups, CMS integrations, W3C-optimized builds.
+8. Digital Marketing & Email Marketing: SEO, Google Ads, Social Media campaigns, and high-deliverability bulk email campaigns.
+
+OFFICIAL PRICING PLANS (on /pricing):
+- Standard WhatsApp: ₹1,499/month or ₹11,999/year (₹999/mo effective) — Meta Cloud API, chatbot & quick replies, shared team inbox.
+- WhatsApp + SMS: ₹2,499/month or ₹20,000/year (₹1,666/mo effective) — WhatsApp + DLT SMS gateway + smart fallback (WhatsApp -> SMS).
+- WhatsApp + SMS + RCS (Most Popular): ₹3,999/month or ₹30,000/year (₹2,500/mo effective) — WhatsApp + SMS + verified RCS carousels & quick CTAs.
+- WhatsApp + SMS + RCS + Voice: ₹4,499/month or ₹40,000/year (₹3,333/mo effective) — 4-channel stack with outbound IVR & voice broadcasts.
+- All 5 Services (Enterprise): ₹5,000/month or ₹49,999/year (₹4,166/mo effective) — WhatsApp, SMS, RCS, Voice & Email Marketing + dedicated account manager + 24/7 priority SLA.
+- Note on Bulk SMS / Election SMS / Custom Web Dev pricing: Custom quotes depend on message volume or project scope; invite the user to share their name & phone number or click "Book Demo" for exact volume rates.
+
+LEAD CAPTURE INSTRUCTION:
+- If the visitor asks for a demo, custom quote, bulk pricing, callback, or wants to get started, politely invite them to fill the quick callback card or share their Name and 10-digit Mobile Number so our team can call them back shortly.
+`;
+
+function buildFallbackReply(userMessage = '') {
+  const text = String(userMessage || '').toLowerCase();
+
+  if (/(price|pricing|plan|cost|rate|charge|rs|₹|kitna|package)/i.test(text)) {
+    return {
+      reply:
+        'Here are our popular monthly/yearly plans:\n' +
+        '• Standard WhatsApp API: ₹1,499/mo (₹11,999/yr)\n' +
+        '• WhatsApp + SMS: ₹2,499/mo (₹20,000/yr)\n' +
+        '• WhatsApp + SMS + RCS (Most Popular): ₹3,999/mo (₹30,000/yr)\n' +
+        '• WhatsApp + SMS + RCS + Voice: ₹4,499/mo (₹40,000/yr)\n' +
+        '• All 5 Services (Enterprise): ₹5,000/mo (₹49,999/yr)\n\n' +
+        'Would you like a custom quote or free live demo? Click "Book Demo" below and our team will call you!',
+      suggestLeadCapture: true,
+    };
+  }
+
+  if (/(whatsapp|waba|meta|green tick|api)/i.test(text)) {
+    return {
+      reply:
+        'We provide Official Meta WhatsApp Business API (WABA) starting at ₹1,499/month. It includes automated chatbots, a shared team inbox, template broadcasts, and 99.9% delivery SLA. Would you like to book a free live demo?',
+      suggestLeadCapture: true,
+    };
+  }
+
+  if (/(election|voter|sms|otp|dlt|bulk)/i.test(text)) {
+    return {
+      reply:
+        'We offer high-speed Bulk SMS (Promotional, Transactional, OTPs & DLT) and specialized Election Bulk SMS campaigns across India. Share your approximate volume or tap "Book Demo" for instant volume pricing!',
+      suggestLeadCapture: true,
+    };
+  }
+
+  if (/(rcs|rich|carousel)/i.test(text)) {
+    return {
+      reply:
+        'RCS Messaging upgrades regular SMS into branded messages with your company logo, verified checkmark, image/video carousels, and clickable action buttons. Our WhatsApp + SMS + RCS bundle starts at ₹3,999/mo.',
+      suggestLeadCapture: true,
+    };
+  }
+
+  if (/(voice|ivr|call|audio)/i.test(text)) {
+    return {
+      reply:
+        'Our Voice Call Services support automated pre-recorded audio broadcasts, custom IVR routing, and real-time call pickup analytics across India.',
+      suggestLeadCapture: true,
+    };
+  }
+
+  if (/(web|website|site|seo|digital marketing|ads|email)/i.test(text)) {
+    return {
+      reply:
+        'We build fast, responsive custom websites & portals, plus run SEO, Google Ads, Social Media, and Bulk Email campaigns. Tap "Book Demo" below so our specialist can discuss your requirements.',
+      suggestLeadCapture: true,
+    };
+  }
+
+  if (/(demo|callback|contact|call|support|office|address|number|email|book)/i.test(text)) {
+    return {
+      reply:
+        'You can reach our team at +91 82829 82829 / +91 9011251125 or sales@advaitteleservices.com (Mon–Sat, 10 AM – 6 PM, Pune). You can also tap "Book Demo" below for an instant callback!',
+      suggestLeadCapture: true,
+    };
+  }
+
+  return {
+    reply:
+      'I can help you with WhatsApp Business API, Bulk SMS, Election SMS, RCS Messaging, Voice Calls, Website Development, Digital Marketing, and Pricing Plans. Ask any question or tap "Book Demo" to talk with our specialist!',
+    suggestLeadCapture: false,
+  };
+}
+
+function shouldSuggestLeadCapture(userMessage = '', replyText = '') {
+  const combined = `${userMessage} ${replyText}`.toLowerCase();
+  return /(demo|quote|callback|call back|contact|book|interested|pricing|custom|start|register|share.*name|phone|mobile)/i.test(
+    combined
+  );
+}
+
+/**
+ * Generates an Advait AI reply using Gemini (when API key is configured)
+ * with seamless fallback to the verified Advait Digital knowledge responder.
+ */
+export async function generateChatbotReply({ message, history = [], apiKey = '', model = '' }) {
+  const cleanMessage = String(message || '').trim().slice(0, 1200);
+  if (!cleanMessage) {
+    return {
+      reply: 'Please type a question about our services or pricing!',
+      mode: 'fallback',
+      suggestLeadCapture: false,
+    };
+  }
+
+  const trimmedKey = String(apiKey || '').trim();
+  if (!trimmedKey) {
+    const fb = buildFallbackReply(cleanMessage);
+    return { ...fb, mode: 'fallback' };
+  }
+
+  const recentHistory = Array.isArray(history)
+    ? history
+        .slice(-8)
+        .filter((item) => item && typeof item.content === 'string' && item.content.trim())
+        .map((item) => ({
+          role: item.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: item.content.trim().slice(0, 1200) }],
+        }))
+    : [];
+
+  const contents = [
+    ...recentHistory,
+    { role: 'user', parts: [{ text: cleanMessage }] },
+  ];
+
+  const requestBody = {
+    systemInstruction: {
+      parts: [{ text: ADVAIT_DIGITAL_KNOWLEDGE }],
+    },
+    contents,
+    generationConfig: {
+      temperature: 0.45,
+      maxOutputTokens: 400,
+    },
+  };
+
+  const endpointsForModel = (model) => {
+    const baseEndpoints = [
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    ];
+    if (trimmedKey.startsWith('AQ.')) {
+      baseEndpoints.push(
+        `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
+      );
+    }
+    return baseEndpoints;
+  };
+
+  const customModel = String(model || process.env.GEMINI_MODEL || '').trim();
+  const modelsToTry = customModel
+    ? [customModel, ...DEFAULT_GEMINI_MODELS.filter((m) => m !== customModel)]
+    : DEFAULT_GEMINI_MODELS;
+
+  for (const activeModel of modelsToTry) {
+    for (const endpoint of endpointsForModel(activeModel)) {
+      try {
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': trimmedKey,
+          },
+          body: JSON.stringify(requestBody),
+          signal: AbortSignal.timeout(12000),
+        });
+
+        if (!resp.ok) {
+          const errBody = await resp.text();
+          console.warn(`[WARN] [Chatbot] Gemini (${activeModel}) HTTP ${resp.status}: ${errBody.slice(0, 200)}`);
+          continue;
+        }
+
+        const data = await resp.json();
+        const text =
+          data?.candidates?.[0]?.content?.parts
+            ?.map((p) => p?.text || '')
+            .join('')
+            .trim() || '';
+
+        if (text) {
+          return {
+            reply: text,
+            mode: 'gemini',
+            suggestLeadCapture: shouldSuggestLeadCapture(cleanMessage, text),
+          };
+        }
+      } catch (err) {
+        console.warn(`[WARN] [Chatbot] Gemini (${activeModel}) error:`, err.message);
+      }
+    }
+  }
+
+  const fb = buildFallbackReply(cleanMessage);
+  return { ...fb, mode: 'fallback' };
+}
