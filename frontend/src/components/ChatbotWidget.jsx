@@ -49,6 +49,7 @@ export default function ChatbotWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [showToast, setShowToast] = useState(false);
+  const [toastDismissed, setToastDismissed] = useState(false);
   const [messages, setMessages] = useState([INITIAL_GREETING]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -76,28 +77,34 @@ export default function ChatbotWidget() {
     });
   }, []);
 
-  // Auto-open chatbot smoothly once when the site opens
+  // On load: auto-open smoothly on desktop (>= 768px); on mobile (< 768px), show only the small greeting popup
   useEffect(() => {
     if (!enabled || hasAutoOpenedRef.current) return;
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const delay = isMobile ? 350 : 800;
     const timer = setTimeout(() => {
       hasAutoOpenedRef.current = true;
-      setIsOpen(true);
-      setShowToast(false);
-    }, 900);
+      if (isMobile) {
+        if (!toastDismissed) {
+          setShowToast(true);
+        }
+      } else {
+        setIsOpen(true);
+        setShowToast(false);
+      }
+    }, delay);
     return () => clearTimeout(timer);
-  }, [enabled]);
+  }, [enabled, toastDismissed]);
 
-  // Show floating greeting bubble above launcher whenever chat is closed (unless dismissed via X)
+  // Lock background scroll only when full-screen mobile chat is open
   useEffect(() => {
-    if (!enabled || isOpen || !hasAutoOpenedRef.current) return;
-    const dismissed = sessionStorage.getItem('advait_ai_toast_dismissed');
-    if (dismissed) return;
-
-    const timer = setTimeout(() => {
-      setShowToast(true);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [enabled, isOpen]);
+    if (!isOpen || typeof window === 'undefined' || window.innerWidth >= 768) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -112,10 +119,19 @@ export default function ChatbotWidget() {
     setShowToast(false);
   };
 
+  const handleClose = () => {
+    setIsOpen(false);
+    if (!toastDismissed) {
+      setTimeout(() => {
+        setShowToast(true);
+      }, 350);
+    }
+  };
+
   const handleDismissToast = (e) => {
     e.stopPropagation();
     setShowToast(false);
-    sessionStorage.setItem('advait_ai_toast_dismissed', '1');
+    setToastDismissed(true);
   };
 
   const handleReset = () => {
@@ -260,10 +276,10 @@ export default function ChatbotWidget() {
             exit={{ opacity: 0, y: 20, scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 240, damping: 24, mass: 0.9 }}
             style={{ transformOrigin: 'bottom right' }}
-            className={`mb-3 flex flex-col rounded-2xl bg-white border border-neutral-200/90 shadow-[0_24px_65px_-12px_rgba(24,22,20,0.34)] overflow-hidden ${
+            className={`fixed inset-0 z-[1200] flex flex-col bg-white overflow-hidden md:static md:mb-3 md:rounded-2xl md:border md:border-neutral-200/90 md:shadow-[0_24px_65px_-12px_rgba(24,22,20,0.34)] ${
               isExpanded
-                ? 'w-[calc(100vw-28px)] sm:w-[450px] h-[76vh] max-h-[600px]'
-                : 'w-[calc(100vw-28px)] sm:w-[375px] h-[68vh] max-h-[520px]'
+                ? 'md:w-[450px] md:h-[76vh] md:max-h-[600px]'
+                : 'md:w-[375px] md:h-[68vh] md:max-h-[520px]'
             }`}
           >
             {/* Black Header Bar (Advait Digital Theme) */}
@@ -300,7 +316,7 @@ export default function ChatbotWidget() {
                 <button
                   type="button"
                   onClick={() => setIsExpanded((v) => !v)}
-                  className="hidden sm:inline-flex p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  className="hidden md:inline-flex p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                   title={isExpanded ? 'Compact size' : 'Expand chat'}
                   aria-label={isExpanded ? 'Compact chat window' : 'Expand chat window'}
                 >
@@ -317,7 +333,7 @@ export default function ChatbotWidget() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={handleClose}
                   className="p-1.5 rounded-lg text-white/75 hover:text-white hover:bg-[#f36308] transition-colors cursor-pointer"
                   title="Close chat"
                   aria-label="Close chat"
@@ -480,7 +496,7 @@ export default function ChatbotWidget() {
             {/* Bottom Input Bar */}
             <form
               onSubmit={handleSubmit}
-              className="bg-white border-t border-neutral-200/80 p-3 flex items-center gap-2 shrink-0"
+              className="bg-white border-t border-neutral-200/80 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center gap-2 shrink-0"
             >
               <input
                 type="text"
