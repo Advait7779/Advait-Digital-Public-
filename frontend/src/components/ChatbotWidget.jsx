@@ -34,6 +34,16 @@ function formatTime(date) {
   return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).toLowerCase();
 }
 
+function cleanDisplayMessage(raw = '') {
+  return String(raw || '')
+    .replace(/^\s*\*\s+/gm, '• ')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/\*\*(.*?)\*\*/gs, '$1')
+    .replace(/__(.*?)__/gs, '$1')
+    .replace(/\*\*/g, '')
+    .replace(/\*/g, '');
+}
+
 export default function ChatbotWidget() {
   const [enabled, setEnabled] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
@@ -56,6 +66,7 @@ export default function ChatbotWidget() {
   const [isSubmittingLead, setIsSubmittingLead] = useState(false);
 
   const messagesEndRef = useRef(null);
+  const hasAutoOpenedRef = useRef(false);
 
   useEffect(() => {
     fetchChatbotConfig().then((cfg) => {
@@ -65,9 +76,20 @@ export default function ChatbotWidget() {
     });
   }, []);
 
-  // Show floating greeting bubble above launcher when closed (unless user clicked X to dismiss)
+  // Auto-open chatbot smoothly once when the site opens
   useEffect(() => {
-    if (!enabled || isOpen) return;
+    if (!enabled || hasAutoOpenedRef.current) return;
+    const timer = setTimeout(() => {
+      hasAutoOpenedRef.current = true;
+      setIsOpen(true);
+      setShowToast(false);
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [enabled]);
+
+  // Show floating greeting bubble above launcher whenever chat is closed (unless dismissed via X)
+  useEffect(() => {
+    if (!enabled || isOpen || !hasAutoOpenedRef.current) return;
     const dismissed = sessionStorage.getItem('advait_ai_toast_dismissed');
     if (dismissed) return;
 
@@ -233,10 +255,11 @@ export default function ChatbotWidget() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.95 }}
+            initial={{ opacity: 0, y: 28, scale: 0.88 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+            exit={{ opacity: 0, y: 20, scale: 0.92 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 24, mass: 0.9 }}
+            style={{ transformOrigin: 'bottom right' }}
             className={`mb-3 flex flex-col rounded-2xl bg-white border border-neutral-200/90 shadow-[0_24px_65px_-12px_rgba(24,22,20,0.34)] overflow-hidden ${
               isExpanded
                 ? 'w-[calc(100vw-28px)] sm:w-[450px] h-[76vh] max-h-[600px]'
@@ -335,7 +358,7 @@ export default function ChatbotWidget() {
                             : 'bg-white text-[#2c2927] border border-neutral-200/80 rounded-2xl rounded-bl-xs shadow-[0_2px_10px_-2px_rgba(0,0,0,0.05)]'
                         }`}
                       >
-                        {msg.content}
+                        {isUser ? msg.content : cleanDisplayMessage(msg.content)}
                       </div>
                     </div>
 

@@ -18,11 +18,11 @@ export default function EnquiryModal() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Auto-open on 1st load and EVERY page refresh
+  // Auto-open 15 seconds after initial site load / page refresh (after chatbot intro)
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsOpen(true);
-    }, 1200);
+    }, 15000);
     return () => clearTimeout(timer);
   }, []);
 

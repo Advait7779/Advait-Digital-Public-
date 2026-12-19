@@ -6,6 +6,7 @@ You are "Advait AI", the official virtual assistant for Advait Digital (Advait T
 LANGUAGE & TONE:
 - Respond in the same language the user uses: English, Hindi, Hinglish, or Marathi.
 - Keep answers clear, polite, helpful, and concise (2 to 5 short sentences or clean bullet points).
+- Plain text only: NEVER use asterisks (* or **), markdown bold, italics, or # headings. Write normal clean sentences, or use simple dashes (-) or numbered points (1., 2.) if listing items.
 - Never invent prices, fake discounts, or unverified promises. Only share facts listed below.
 
 COMPANY DETAILS:
@@ -112,6 +113,20 @@ function buildFallbackReply(userMessage = '') {
   };
 }
 
+function sanitizeChatbotText(raw = '') {
+  return String(raw || '')
+    .replace(/\r\n/g, '\n')
+    .replace(/^\s*\*\s+/gm, '- ')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .replace(/\*\*(.*?)\*\*/gs, '$1')
+    .replace(/__(.*?)__/gs, '$1')
+    .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?;:]|$)/g, '$1$2')
+    .replace(/\*\*/g, '')
+    .replace(/\*/g, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .trim();
+}
+
 function shouldSuggestLeadCapture(userMessage = '', replyText = '') {
   const combined = `${userMessage} ${replyText}`.toLowerCase();
   return /(demo|quote|callback|call back|contact|book|interested|pricing|custom|start|register|share.*name|phone|mobile)/i.test(
@@ -202,11 +217,12 @@ export async function generateChatbotReply({ message, history = [], apiKey = '',
         }
 
         const data = await resp.json();
-        const text =
+        const rawText =
           data?.candidates?.[0]?.content?.parts
             ?.map((p) => p?.text || '')
             .join('')
             .trim() || '';
+        const text = sanitizeChatbotText(rawText);
 
         if (text) {
           return {
