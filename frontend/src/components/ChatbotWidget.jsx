@@ -13,7 +13,7 @@ import {
   Spinner,
 } from '@phosphor-icons/react';
 import { fetchChatbotConfig, sendChatMessage, submitLead } from '../services/api';
-import { ENQUIRY_SERVICES } from './EnquiryFormShared';
+import { ENQUIRY_SERVICES, ServiceSelect } from './EnquiryFormShared';
 
 const INITIAL_GREETING = {
   id: 'welcome-msg',
@@ -431,7 +431,7 @@ export default function ChatbotWidget() {
                       placeholder="Your full name *"
                       value={leadForm.name}
                       onChange={(e) => setLeadForm((p) => ({ ...p, name: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg border border-neutral-200 text-xs text-[#2c2927] focus:outline-none focus:border-[#f36308]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200/90 text-xs sm:text-sm font-medium text-[#2c2927] placeholder:text-neutral-400 focus:outline-none focus:border-[#2c2927] focus:ring-4 focus:ring-[#2c2927]/8 transition-all"
                     />
                     <input
                       type="tel"
@@ -439,19 +439,13 @@ export default function ChatbotWidget() {
                       maxLength={10}
                       value={leadForm.phone}
                       onChange={(e) => setLeadForm((p) => ({ ...p, phone: e.target.value }))}
-                      className="w-full px-3 py-2 rounded-lg border border-neutral-200 text-xs text-[#2c2927] focus:outline-none focus:border-[#f36308]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200/90 text-xs sm:text-sm font-medium text-[#2c2927] placeholder:text-neutral-400 focus:outline-none focus:border-[#2c2927] focus:ring-4 focus:ring-[#2c2927]/8 transition-all"
                     />
-                    <select
+                    <ServiceSelect
                       value={leadForm.service}
-                      onChange={(e) => setLeadForm((p) => ({ ...p, service: e.target.value }))}
-                      className="w-full px-2.5 py-2 rounded-lg border border-neutral-200 text-xs text-[#2c2927] bg-white focus:outline-none focus:border-[#f36308]"
-                    >
-                      {ENQUIRY_SERVICES.map((srv) => (
-                        <option key={srv.value} value={srv.value}>
-                          {srv.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setLeadForm((p) => ({ ...p, service: val }))}
+                      direction="up"
+                    />
                     {leadError && <p className="text-[11px] text-[#f36308] font-medium">{leadError}</p>}
                     <button
                       type="submit"
