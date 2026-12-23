@@ -137,7 +137,7 @@ export default function EnquiryModal() {
               damping: 28,
               mass: 0.85,
             }}
-            className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-[min(94vw,420px)] overflow-y-auto rounded-2xl border border-neutral-200/80 bg-white text-[#2c2927] shadow-[0_30px_75px_-15px_rgba(20,18,16,0.34)] sm:max-h-[calc(100vh-3rem)]"
+            className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-[min(94vw,420px)] overflow-y-auto rounded-2xl border border-brand-charcoal/5 bg-white text-[#2c2927] shadow-[0_30px_75px_-15px_rgba(20,18,16,0.34)] sm:max-h-[calc(100vh-3rem)]"
           >
             {isSuccess ? (
               <motion.div

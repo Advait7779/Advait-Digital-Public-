@@ -112,7 +112,7 @@ export default function DemoForm({ defaultService = '' }) {
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-neutral-200/80 shadow-[0_24px_60px_-15px_rgba(24,22,20,0.1)] p-6 sm:p-9 max-w-xl mx-auto">
+    <div className="rounded-2xl bg-white border border-brand-charcoal/5 shadow-[0_24px_60px_-15px_rgba(24,22,20,0.1)] p-6 sm:p-9 max-w-xl mx-auto">
       <AnimatePresence mode="wait">
         {!isSuccess ? (
           <motion.form

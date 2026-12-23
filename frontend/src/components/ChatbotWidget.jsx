@@ -1,14 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ChatTeardropText,
   PaperPlaneTilt,
   PhoneCall,
   ArrowsOutSimple,
   ArrowsInSimple,
   ArrowClockwise,
   X,
-  Bell,
   CheckCircle,
   Spinner,
 } from '@phosphor-icons/react';
@@ -287,7 +285,7 @@ export default function ChatbotWidget() {
               <div className="flex items-center gap-3 min-w-0">
                 <div className="relative shrink-0">
                   <img
-                    src="/favicon.png"
+                    src="/chatbot-logo.png"
                     alt="Advait AI"
                     className="w-9 h-9 rounded-xl object-cover bg-white border border-white/15"
                   />
@@ -362,7 +360,7 @@ export default function ChatbotWidget() {
                     <div className={`flex items-end gap-2 max-w-[88%] ${isUser ? 'flex-row-reverse' : ''}`}>
                       {!isUser && (
                         <img
-                          src="/favicon.png"
+                          src="/chatbot-logo.png"
                           alt="Advait AI"
                           className="w-6 h-6 rounded-lg object-cover border border-neutral-200 shrink-0 mb-0.5"
                         />
@@ -472,7 +470,7 @@ export default function ChatbotWidget() {
               {isSending && (
                 <div className="flex items-end gap-2">
                   <img
-                    src="/favicon.png"
+                    src="/chatbot-logo.png"
                     alt="Advait AI"
                     className="w-6 h-6 rounded-lg object-cover border border-neutral-200 shrink-0"
                   />
@@ -512,7 +510,7 @@ export default function ChatbotWidget() {
         )}
       </AnimatePresence>
 
-      {/* Greeting Toast Bubble (when closed) */}
+      {/* Greeting Speech Bubble above Logo Icon (when closed) */}
       <AnimatePresence>
         {!isOpen && showToast && (
           <motion.div
@@ -520,42 +518,46 @@ export default function ChatbotWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             onClick={handleOpen}
-            className="relative mb-3 bg-white border border-neutral-200/80 rounded-xl px-4 py-3 shadow-[0_14px_34px_-8px_rgba(24,22,20,0.18)] cursor-pointer min-w-[185px] max-w-[230px] group hover:border-[#f36308]/40 transition-colors"
+            className="relative mb-3.5 bg-[#1c191a] text-white border border-white/15 rounded-xl px-4 py-2.5 shadow-[0_14px_32px_-8px_rgba(24,22,20,0.42)] cursor-pointer min-w-[155px] group hover:border-[#f36308]/70 transition-colors"
           >
             <button
               type="button"
               onClick={handleDismissToast}
-              className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-white border border-neutral-200 text-neutral-500 hover:bg-[#1c191a] hover:text-white flex items-center justify-center shadow-sm cursor-pointer transition-colors"
+              className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-[#1c191a] border border-white/25 text-white/85 hover:bg-[#f36308] hover:border-[#f36308] hover:text-white flex items-center justify-center shadow-sm cursor-pointer transition-colors z-10"
               aria-label="Dismiss greeting"
             >
-              <X size={12} weight="bold" />
+              <X size={11} weight="bold" />
             </button>
-            <div className="flex items-center gap-2 text-[13px] font-bold text-[#1c191a] leading-snug">
-              <Bell size={15} weight="regular" className="text-[#f36308] shrink-0" />
-              <span>Advait AI</span>
-            </div>
-            <p className="text-[12px] text-neutral-500 font-medium mt-1 leading-snug">
-              Hi, I am Advait AI
+            <p className="text-[13px] font-bold text-white leading-tight pr-2">
+              Need help?
             </p>
+            <p className="text-[12px] font-medium text-white/85 mt-0.5 leading-snug">
+              Ask Advait <span className="text-[#f36308] font-bold">AI</span>
+            </p>
+            {/* Pointer notch pointing down to the logo icon */}
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-1.5 right-5 w-3 h-3 bg-[#1c191a] border-r border-b border-white/15 rotate-45 group-hover:border-[#f36308]/70 transition-colors"
+            />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Floating Advait AI Launcher Pill (Black + White + Orange) */}
+      {/* Floating Advait AI Logo Icon Launcher */}
       {!isOpen && (
         <motion.button
           type="button"
           onClick={handleOpen}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
-          className="bg-[#1c191a] hover:bg-[#2c2927] text-white px-4 py-2.5 rounded-xl shadow-[0_12px_28px_-6px_rgba(24,22,20,0.4)] border border-white/10 flex items-center gap-2.5 cursor-pointer group transition-colors duration-200"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.96 }}
+          className="relative w-13 h-13 sm:w-14 sm:h-14 rounded-xl overflow-hidden bg-white shadow-[0_12px_28px_-6px_rgba(24,22,20,0.36)] border border-brand-charcoal/15 hover:ring-2 hover:ring-[#f36308] transition-all duration-200 cursor-pointer"
           aria-label="Open Advait AI Chatbot"
         >
-          <span className="relative flex items-center justify-center">
-            <ChatTeardropText size={20} weight="fill" className="text-[#f36308]" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 border border-[#1c191a]" />
-          </span>
-          <span className="text-xs sm:text-sm font-bold tracking-tight">Advait AI</span>
+          <img
+            src="/chatbot-logo.png"
+            alt="Advait AI"
+            className="w-full h-full object-cover"
+          />
         </motion.button>
       )}
     </div>
