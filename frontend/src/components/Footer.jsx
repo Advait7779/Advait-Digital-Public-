@@ -89,6 +89,9 @@ export default function Footer() {
                 <Link to="/about" className="hover:text-brand-orange transition duration-200">About Us</Link>
               </li>
               <li>
+                <Link to="/projects" className="hover:text-brand-orange transition duration-200">Our Projects</Link>
+              </li>
+              <li>
                 <Link to="/contact" className="hover:text-brand-orange transition duration-200">Contact Us</Link>
               </li>
               <li>

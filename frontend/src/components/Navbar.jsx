@@ -125,7 +125,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Nav Links */}
-          <div className="hidden lg:flex items-center gap-8 font-semibold text-sm h-full">
+          <div className="hidden lg:flex items-center gap-5 xl:gap-7 font-semibold text-sm h-full whitespace-nowrap">
             <Link to="/" className={`hover:text-brand-orange transition duration-200 ${location.pathname === '/' ? 'text-brand-orange' : 'text-brand-charcoal'}`}>
               Home
             </Link>
@@ -182,6 +182,10 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
+            <Link to="/projects" className={`hover:text-brand-orange transition duration-200 ${location.pathname === '/projects' ? 'text-brand-orange' : 'text-brand-charcoal'}`}>
+              Our Projects
+            </Link>
+
             <Link to="/pricing" className={`hover:text-brand-orange transition duration-200 ${location.pathname === '/pricing' ? 'text-brand-orange' : 'text-brand-charcoal'}`}>
               Pricing
             </Link>
@@ -192,10 +196,10 @@ export default function Navbar() {
           </div>
 
           {/* Call / Demo CTA Button */}
-          <div className="hidden lg:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 shrink-0">
             <a 
               href="tel:+919011251125" 
-              className="flex items-center gap-1.5 text-xs font-bold text-brand-charcoal-light hover:text-brand-orange transition duration-200 mr-1"
+              className="hidden xl:flex items-center gap-1.5 text-xs font-bold text-brand-charcoal-light hover:text-brand-orange transition duration-200 mr-1 whitespace-nowrap shrink-0"
             >
               <PhoneCall size={16} />
               +91 9011251125
@@ -356,6 +360,16 @@ export default function Navbar() {
                   className="flex items-center justify-between px-4 py-3 rounded-xl bg-gray-50/70 border border-gray-100 font-bold text-sm text-brand-charcoal hover:bg-gray-100 transition-colors w-full"
                 >
                   <span>About Us</span>
+                  <CaretDown size={16} className="text-gray-400 transform -rotate-90" />
+                </Link>
+
+                {/* Our Projects */}
+                <Link
+                  to="/projects"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl bg-gray-50/70 border border-gray-100 font-bold text-sm text-brand-charcoal hover:bg-gray-100 transition-colors w-full"
+                >
+                  <span>Our Projects</span>
                   <CaretDown size={16} className="text-gray-400 transform -rotate-90" />
                 </Link>
 

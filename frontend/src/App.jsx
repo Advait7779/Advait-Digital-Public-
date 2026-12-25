@@ -26,6 +26,7 @@ const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Careers = lazy(() => import('./pages/Careers'));
+const Projects = lazy(() => import('./pages/Projects'));
 const ThankYou = lazy(() => import('./pages/ThankYou'));
 const Admin = lazy(() => import('./pages/Admin'));
 
@@ -102,6 +103,7 @@ export default function App() {
                   <Route path="/terms-and-conditions" element={<TermsConditions />} />
                   <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                   <Route path="/pricing" element={<Pricing />} />
+                  <Route path="/projects" element={<Projects />} />
                   <Route path="/careers" element={<Careers />} />
                   <Route path="/thank-you" element={<ThankYou />} />
                   
