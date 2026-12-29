@@ -23,7 +23,7 @@ import SEOHead from '../components/SEOHead';
 const PROJECTS = [
   {
     id: 'waba-suite',
-    name: 'Advait Digital Business Suite',
+    name: 'All-in-One Business Panel',
     client: 'Advait Digital Cloud Platform',
     domain: 'waba.advaitdigital.co.in',
     url: 'https://waba.advaitdigital.co.in/',

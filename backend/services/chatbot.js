@@ -1,4 +1,16 @@
-const DEFAULT_GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-flash-lite-latest',
+];
+
+const MODEL_COOLDOWN_MS = 60_000;
+const PER_ATTEMPT_TIMEOUT_MS = 6500;
+const MAX_TOTAL_GEMINI_MS = 11_000;
+
+const modelCooldownUntil = new Map();
+let cachedKeySignature = '';
+let skipAiPlatformForKey = false;
 
 const ADVAIT_DIGITAL_KNOWLEDGE = `
 You are "Advait AI", the official virtual assistant for Advait Digital (Advait Teleservices Private Limited), based in Pune, Maharashtra, India (https://advaitdigital.co.in).
@@ -22,6 +34,7 @@ COMPANY DETAILS:
 - Business Hours: Monday to Saturday, 10:00 AM – 6:00 PM (Technical Support & Call API available 24/7)
 - Portal Login: https://waba.advaitdigital.co.in/login
 - Portal Register: https://waba.advaitdigital.co.in/register
+- Portfolio / Our Projects: https://advaitdigital.co.in/projects (15+ live websites, e-commerce stores, SaaS portals, and CRM systems delivered)
 
 CORE SERVICES (8 SERVICES):
 1. WhatsApp Business API (WABA): Official Meta Cloud API access, automated chatbot & quick replies, shared team inbox, verified green tick guidance, 99.9% delivery SLA, custom webhooks & integrations.
@@ -46,7 +59,31 @@ LEAD CAPTURE INSTRUCTION:
 `;
 
 function buildFallbackReply(userMessage = '') {
-  const text = String(userMessage || '').toLowerCase();
+  const text = String(userMessage || '').trim().toLowerCase();
+
+  if (/^(hi|hello|hey|hii+|namaste|good\s*(morning|afternoon|evening))\b[!.,\s]*$/i.test(text)) {
+    return {
+      reply:
+        'Hello! Welcome to Advait Digital. How can I help you today with WhatsApp Business API, Bulk SMS, RCS Messaging, Voice Calls, or Website Development?',
+      suggestLeadCapture: false,
+    };
+  }
+
+  if (/\b(thanks|thank\s*you|thx|ty|dhanyawad|shukriya)\b/i.test(text) || /^(ok|okay|k|cool|great|fine|nice|got\s*it|bye|goodbye)[!.,\s]*$/i.test(text)) {
+    return {
+      reply:
+        "You're welcome! Let me know anytime if you need help with WhatsApp Business API, Bulk SMS, RCS, Voice Calls, or Website Development.",
+      suggestLeadCapture: false,
+    };
+  }
+
+  if (/(project|portfolio|work|clients|website.*built|examples)/i.test(text)) {
+    return {
+      reply:
+        'You can explore 15+ live websites, e-commerce platforms, SaaS portals, and custom CRMs we have delivered on our Our Projects page (/projects). Would you like to discuss a custom project for your business?',
+      suggestLeadCapture: true,
+    };
+  }
 
   if (/(price|pricing|plan|cost|rate|charge|rs|₹|kitna|package)/i.test(text)) {
     return {
@@ -158,18 +195,43 @@ export async function generateChatbotReply({ message, history = [], apiKey = '',
     return { ...fb, mode: 'fallback' };
   }
 
-  const recentHistory = Array.isArray(history)
+  const keySig = `${trimmedKey.slice(0, 10)}:${trimmedKey.slice(-4)}`;
+  if (keySig !== cachedKeySignature) {
+    cachedKeySignature = keySig;
+    skipAiPlatformForKey = false;
+    modelCooldownUntil.clear();
+  }
+
+  // Normalize conversation turns cleanly (drop leading model turns and merge consecutive identical roles)
+  const rawHistory = Array.isArray(history)
     ? history
         .slice(-8)
         .filter((item) => item && typeof item.content === 'string' && item.content.trim())
         .map((item) => ({
           role: item.role === 'assistant' ? 'model' : 'user',
-          parts: [{ text: item.content.trim().slice(0, 1200) }],
+          text: item.content.trim().slice(0, 1200),
         }))
     : [];
 
+  while (rawHistory.length > 0 && rawHistory[0].role !== 'user') {
+    rawHistory.shift();
+  }
+
+  const normalizedTurns = [];
+  for (const turn of rawHistory) {
+    const prev = normalizedTurns[normalizedTurns.length - 1];
+    if (prev && prev.role === turn.role) {
+      prev.text += `\n${turn.text}`;
+    } else {
+      normalizedTurns.push({ ...turn });
+    }
+  }
+  if (normalizedTurns.length > 0 && normalizedTurns[normalizedTurns.length - 1].role === 'user') {
+    normalizedTurns.pop();
+  }
+
   const contents = [
-    ...recentHistory,
+    ...normalizedTurns.map((t) => ({ role: t.role, parts: [{ text: t.text }] })),
     { role: 'user', parts: [{ text: cleanMessage }] },
   ];
 
@@ -180,63 +242,109 @@ export async function generateChatbotReply({ message, history = [], apiKey = '',
     contents,
     generationConfig: {
       temperature: 0.25,
-      maxOutputTokens: 400,
+      maxOutputTokens: 280,
     },
   };
 
-  const endpointsForModel = (model) => {
-    const baseEndpoints = [
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    ];
-    if (trimmedKey.startsWith('AQ.')) {
-      baseEndpoints.push(
-        `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent`
-      );
-    }
-    return baseEndpoints;
-  };
-
   const customModel = String(model || process.env.GEMINI_MODEL || '').trim();
-  const modelsToTry = customModel
+  const baseModels = customModel
     ? [customModel, ...DEFAULT_GEMINI_MODELS.filter((m) => m !== customModel)]
     : DEFAULT_GEMINI_MODELS;
 
+  const now = Date.now();
+  const healthyModels = baseModels.filter((m) => (modelCooldownUntil.get(m) || 0) <= now);
+  const coolingModels = baseModels.filter((m) => (modelCooldownUntil.get(m) || 0) > now);
+  const modelsToTry = [...healthyModels, ...coolingModels].slice(0, 3);
+
+  const startedAt = Date.now();
+  let shouldTryAiPlatform = false;
+
+  const callEndpoint = async (endpoint, activeModel) => {
+    const elapsed = Date.now() - startedAt;
+    const remainingBudget = MAX_TOTAL_GEMINI_MS - elapsed;
+    if (remainingBudget < 1200) {
+      return { abortAll: true };
+    }
+
+    const timeoutMs = Math.min(PER_ATTEMPT_TIMEOUT_MS, remainingBudget);
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': trimmedKey,
+      },
+      body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (!resp.ok) {
+      const errBody = await resp.text();
+      console.warn(`[WARN] [Chatbot] Gemini (${activeModel}) HTTP ${resp.status}: ${errBody.slice(0, 180)}`);
+      return { status: resp.status, errBody };
+    }
+
+    const data = await resp.json();
+    const rawText =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p?.text || '')
+        .join('')
+        .trim() || '';
+    const text = sanitizeChatbotText(rawText);
+
+    if (text) {
+      modelCooldownUntil.delete(activeModel);
+      return { text };
+    }
+    return { status: 200, errBody: 'empty_candidates' };
+  };
+
   for (const activeModel of modelsToTry) {
-    for (const endpoint of endpointsForModel(activeModel)) {
+    if (Date.now() - startedAt >= MAX_TOTAL_GEMINI_MS - 1200) break;
+
+    const primaryUrl = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent`;
+    try {
+      const result = await callEndpoint(primaryUrl, activeModel);
+      if (result.abortAll) break;
+      if (result.text) {
+        return {
+          reply: result.text,
+          mode: 'gemini',
+          suggestLeadCapture: shouldSuggestLeadCapture(cleanMessage, result.text),
+        };
+      }
+      if (result.status === 401 || result.status === 403) {
+        shouldTryAiPlatform = true;
+      }
+      if (result.status === 404 || result.status === 429 || result.status >= 500) {
+        modelCooldownUntil.set(activeModel, Date.now() + MODEL_COOLDOWN_MS);
+      }
+    } catch (err) {
+      console.warn(`[WARN] [Chatbot] Gemini (${activeModel}) error:`, err.message);
+      modelCooldownUntil.set(activeModel, Date.now() + MODEL_COOLDOWN_MS);
+    }
+  }
+
+  // Only try Vertex AI Express endpoint for AQ. keys when generativelanguage failed auth (401/403)
+  if (trimmedKey.startsWith('AQ.') && !skipAiPlatformForKey && shouldTryAiPlatform) {
+    for (const activeModel of modelsToTry.slice(0, 2)) {
+      if (Date.now() - startedAt >= MAX_TOTAL_GEMINI_MS - 1200) break;
+      const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${activeModel}:generateContent`;
       try {
-        const resp = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': trimmedKey,
-          },
-          body: JSON.stringify(requestBody),
-          signal: AbortSignal.timeout(12000),
-        });
-
-        if (!resp.ok) {
-          const errBody = await resp.text();
-          console.warn(`[WARN] [Chatbot] Gemini (${activeModel}) HTTP ${resp.status}: ${errBody.slice(0, 200)}`);
-          continue;
-        }
-
-        const data = await resp.json();
-        const rawText =
-          data?.candidates?.[0]?.content?.parts
-            ?.map((p) => p?.text || '')
-            .join('')
-            .trim() || '';
-        const text = sanitizeChatbotText(rawText);
-
-        if (text) {
+        const result = await callEndpoint(vertexUrl, activeModel);
+        if (result.abortAll) break;
+        if (result.text) {
           return {
-            reply: text,
+            reply: result.text,
             mode: 'gemini',
-            suggestLeadCapture: shouldSuggestLeadCapture(cleanMessage, text),
+            suggestLeadCapture: shouldSuggestLeadCapture(cleanMessage, result.text),
           };
         }
+        if (result.status === 403) {
+          skipAiPlatformForKey = true;
+          break;
+        }
       } catch (err) {
-        console.warn(`[WARN] [Chatbot] Gemini (${activeModel}) error:`, err.message);
+        console.warn(`[WARN] [Chatbot] Vertex (${activeModel}) error:`, err.message);
       }
     }
   }
