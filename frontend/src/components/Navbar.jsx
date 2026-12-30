@@ -104,7 +104,8 @@ export default function Navbar() {
   };
 
   return (
-    <nav className={`fixed top-0 left-0 w-full z-[1000] transition-all duration-300 ${isScrolled ? 'glass-nav shadow-[0_6px_18px_rgba(0,0,0,0.14)]' : 'bg-brand-cream-light/95 backdrop-blur-md border-b border-brand-charcoal/8 shadow-[0_4px_14px_rgba(0,0,0,0.13)]'}`}>
+    <>
+      <nav className={`fixed top-0 left-0 w-full z-[1000] transition-all duration-300 ${isScrolled ? 'glass-nav shadow-[0_6px_18px_rgba(0,0,0,0.14)]' : 'bg-brand-cream-light/95 backdrop-blur-md border-b border-brand-charcoal/8 shadow-[0_4px_14px_rgba(0,0,0,0.13)]'}`}>
       <div className={`max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 transition-all duration-300 ${isScrolled ? 'h-20' : 'h-24'}`}>
         <div className="flex items-center justify-between gap-2 h-full">
           {/* Logo */}
@@ -249,8 +250,9 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+      </nav>
 
-      {/* ── Mobile Right-Side Drawer Panel (Matching AutoSensy Style) ── */}
+      {/* ── Mobile Right-Side Drawer Panel (Outside <nav> so backdrop-blur never traps fixed height) ── */}
       <AnimatePresence>
         {isOpen && (
           <>
@@ -261,7 +263,7 @@ export default function Navbar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[1001] lg:hidden"
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[1150] lg:hidden"
             />
 
             {/* Right-Side Sliding Panel */}
@@ -270,7 +272,7 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-              className="fixed inset-y-0 right-0 z-[1002] w-[85%] max-w-[340px] bg-white shadow-2xl flex flex-col lg:hidden border-l border-brand-charcoal/10"
+              className="fixed inset-y-0 right-0 z-[1151] w-[85%] max-w-[340px] bg-white shadow-2xl flex flex-col lg:hidden border-l border-brand-charcoal/10"
             >
               {/* Drawer Header */}
               <div className="flex items-center justify-between p-5 border-b border-gray-100 w-full bg-white shrink-0">
@@ -434,6 +436,6 @@ export default function Navbar() {
           </>
         )}
       </AnimatePresence>
-    </nav>
+    </>
   );
 }
